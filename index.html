@@ -516,7 +516,10 @@ Back to trips</button>
 <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
 <button class="btn outline small" id="addDay">+ Add a day</button>
 <button class="btn outline small" id="clearDays">Clear plan</button>
+<button class="btn outline small" id="copyPlan">Copy plan as text</button>
+<button class="btn outline small" id="downloadPlan">Download plan (.txt)</button>
 </div>
+<p class="hint" id="planMsg" role="status" aria-live="polite" style="margin:10px 0 0"></p>
 <div class="builder-foot">
 <div><label for="bTrav">Travellers</label><select id="bTrav" style="width:120px"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
 <div><span class="hint" style="font-weight:700">Estimated total</span><br/><span class="total" id="bTotal" aria-live="polite">₹0</span> <span class="hint" id="bPer"></span></div>
@@ -644,6 +647,48 @@ function calcBuilder(){var per=0;document.querySelectorAll('#days .dayrow').forE
 document.getElementById('addDay').onclick=function(){addDay();};
 document.getElementById('clearDays').onclick=function(){document.getElementById('days').innerHTML='';calcBuilder();};
 document.getElementById('bTrav').onchange=calcBuilder;
+/* Plan export: copy or download the builder plan as plain text */
+function planText(){
+ var rows=document.querySelectorAll('#days .dayrow');
+ if(!rows.length)return '';
+ var trav=parseInt(document.getElementById('bTrav').value,10);
+ var per=0;
+ var lines=['TRAIVORA — MY TRIP PLAN','Travellers: '+trav,''];
+ rows.forEach(function(r,i){
+  var d=destById(r.querySelector('.bDest').value);
+  var act=r.querySelector('.bAct');
+  var actText=act.options[act.selectedIndex].textContent;
+  var rowCost=d.price+parseInt(act.value,10);
+  per+=rowCost;
+  lines.push('DAY '+(i+1)+' — '+d.name+' ('+d.code+')');
+  lines.push('  Activity: '+actText);
+  lines.push('  Day fare: '+money(rowCost)+' per person');
+  lines.push('');
+ });
+ lines.push('Estimated total: '+money(per*trav)+' ('+money(per)+' per person for '+rows.length+' day'+(rows.length===1?'':'s')+')');
+ lines.push('Demo plan — fares are per-person estimates for planning only. No booking or payment is taken.');
+ return lines.join('\n');
+}
+function planMsg(t){document.getElementById('planMsg').textContent=t;}
+function fallbackCopy(t){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+document.getElementById('copyPlan').onclick=function(){
+ var txt=planText();
+ if(!txt){planMsg('Add at least one day to your plan first.');return;}
+ function done(){planMsg('Plan copied — paste it anywhere to keep it.');}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}
+ else{fallbackCopy(txt);done();}
+};
+document.getElementById('downloadPlan').onclick=function(){
+ var txt=planText();
+ if(!txt){planMsg('Add at least one day to your plan first.');return;}
+ var blob=new Blob([txt],{type:'text/plain'});
+ var a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='traivora-trip-plan.txt';
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},100);
+ planMsg('Plan downloaded as traivora-trip-plan.txt.');
+};
 /* Filters + search */
 document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});c.classList.add('on');c.setAttribute('aria-pressed','true');renderDests();};});
 document.getElementById('destSearch').oninput=renderDests;
