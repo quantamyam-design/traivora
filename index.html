@@ -25,8 +25,12 @@ Zarf pass (30 Nov 2026): status strip #1C1C1C · surfaces #FFFFFF/#F6F6F6 · car
   --line:#DCD5C6; --accent:#B42318; --accent-deep:#8F1B12;
   --radius:16px; --radius-sm:8px; --surface2:#F6F6F6;
   --ease:cubic-bezier(.25,.46,.45,.94);
+  /* Glass — demo (30 Nov 2026): timetable-paper tinted, never generic white */
+  --glass-bg:rgba(248,245,239,0.88); --glass-border:rgba(32,36,43,0.14); --glass-blur:12px;
+  --glass-dark-bg:rgba(32,36,43,0.84); --glass-dark-border:rgba(248,245,239,0.24);
   color-scheme:light;
 }
+@media(max-width:640px){:root{--glass-blur:10px}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Libre Franklin",system-ui,sans-serif;background:var(--ground);color:var(--ink);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
@@ -55,7 +59,10 @@ a{color:var(--accent)}
 .btn.on-dark{background:var(--ground);color:var(--ink);border-color:var(--ground)}
 .btn.on-dark:hover{background:#fff;border-color:#fff;color:var(--ink)}
 /* ——— Header ——— */
-header{position:sticky;top:0;z-index:60;background:var(--ground);border-bottom:2px solid var(--ink)}
+/* ——— Header: frosted timetable glass (demo, 30 Nov 2026) ——— */
+header{position:sticky;top:0;z-index:60;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);border-bottom:2px solid var(--ink)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:var(--ground)}}
+@media (prefers-reduced-transparency:reduce){header{background:var(--ground);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .nav{display:flex;align-items:center;gap:16px;padding:12px 0}
 .logo{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;border-radius:var(--radius-sm)}
 .mark{width:40px;height:40px;flex:none;border-radius:var(--radius-sm);background:var(--ink);color:var(--ground);display:grid;place-items:center;font-family:Spectral,serif;font-size:1.4rem;font-weight:700}
@@ -71,6 +78,9 @@ button.wishcount{font:inherit;cursor:pointer}
 button.wishcount:hover{background:var(--ink);color:var(--ground)}
 button.wishcount:hover svg{color:var(--ground)}
 #wishPanel{padding:26px 0 4px}
+#wishPanel .panel{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);border:1px solid var(--glass-border);box-shadow:0 8px 24px rgba(32,36,43,.10)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#wishPanel .panel{background:var(--surface)}}
+@media (prefers-reduced-transparency:reduce){#wishPanel .panel{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .wish-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .wish-head h2{font-size:1.6rem}
 .wish-list{list-style:none;margin:16px 0 0;padding:0}
@@ -99,7 +109,9 @@ button.wishcount:hover svg{color:var(--ground)}
 .js .hero [data-enter]{animation:rise .7s var(--ease) both}
 .js .hero [data-enter="2"]{animation-delay:.1s}.js .hero [data-enter="3"]{animation-delay:.2s}.js .hero [data-enter="4"]{animation-delay:.3s}
 /* departure-board search panel */
-.searchbar{background:var(--surface);color:var(--ink);border-radius:var(--radius);border-top:4px solid var(--accent);padding:18px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px 18px;margin-top:30px}
+.searchbar{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);color:var(--ink);border-radius:var(--radius);border:1px solid var(--glass-border);border-top:4px solid var(--accent);padding:18px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px 18px;margin-top:30px;box-shadow:0 12px 32px rgba(18,20,24,.25)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.searchbar{background:var(--surface)}}
+@media (prefers-reduced-transparency:reduce){.searchbar{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .searchbar .field{border-bottom:1.5px solid var(--line);padding-bottom:4px;transition:border-color .15s var(--ease)}
 .searchbar .field:focus-within{border-color:var(--accent)}
 .searchbar label{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:500;color:var(--muted);display:block;margin-bottom:2px}
@@ -208,6 +220,18 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px;padding:
 .pack-progress{height:8px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;margin-top:16px;overflow:hidden}
 .pack-progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s var(--ease)}
 #packNew{flex:1;min-width:200px}
+/* --- Trip spending ledger (run 7): budget + expenses per trip, saved in this browser --- */
+.ledger-sum{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.ledger-stat{flex:1;min-width:110px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+.ledger-stat span{display:block;font-size:.82rem;color:var(--muted)}
+.ledger-stat b{font-size:1.15rem}
+.ledger-stat.over b{color:var(--accent)}
+.ledger-exp{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);min-height:48px}
+.ledger-exp:last-child{border-bottom:0}
+.ledger-exp .led-desc{flex:1;font-weight:500}
+.ledger-exp .led-cat{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.ledger-exp .led-amt{font-weight:700;white-space:nowrap}
+.ledger-exp .led-del{min-height:44px;min-width:44px}
 .review{border-top:1px solid var(--line);padding:14px 0}
 .review:first-of-type{border-top:0;padding-top:4px}
 .review p{margin:4px 0 0;color:var(--muted)}
@@ -229,7 +253,9 @@ td.num,th.num{text-align:right}
 .note-row p{margin:0}
 .note-row .src{color:var(--muted);font-size:.9rem}
 /* ——— Newsletter & note ——— */
-.newsletter{background:var(--ink);color:var(--ground);border:0}
+.newsletter{background:var(--glass-dark-bg);backdrop-filter:blur(var(--glass-blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);color:var(--ground);border:1px solid var(--glass-dark-border);box-shadow:0 12px 32px rgba(18,20,24,.20)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.newsletter{background:var(--ink)}}
+@media (prefers-reduced-transparency:reduce){.newsletter{background:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .newsletter h2{color:#fff}
 .newsletter p{color:#D8D2C4;max-width:520px}
 .newsletter form{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -453,7 +479,7 @@ body.locked{overflow:hidden}
 <button class="btn outline small" id="menuBtn" aria-expanded="false" aria-controls="mainNav">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 Menu</button>
-<nav id="mainNav" aria-label="Main"><a href="#destinations">Destinations</a><a href="#trips">Trips</a><a href="#builder">Itinerary Builder</a><a href="#calculator">Budget</a><a href="#stories">Stories</a><a href="#notes">Field notes</a></nav>
+<nav id="mainNav" aria-label="Main"><a href="#destinations">Destinations</a><a href="#trips">Trips</a><a href="#builder">Itinerary Builder</a><a href="#calculator">Budget</a><a href="#ledger">Spending</a><a href="#stories">Stories</a><a href="#notes">Field notes</a></nav>
 <div class="head-actions"><button type="button" class="wishcount" id="wishCount" aria-expanded="false" aria-controls="wishPanel" aria-label="Wishlist — open saved places and trips"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg><span id="wishText"><span class="wish-word">Wishlist </span>· 0</span></button>
 <button class="btn outline small" id="logoutBtn" type="button">Log out</button></div>
 </div></header>
@@ -610,6 +636,42 @@ Back to trips</button>
 <p class="hint" style="margin:8px 0 0">Travel is a flat per-person return fare — the same for a 3-day trip or a 10-day trip — because it covers getting to the destination and back, not the days in between.</p></div>
 </div></div></section>
 
+<!-- Spending ledger (run 7) -->
+<section id="ledger" aria-labelledby="ledH"><div class="sec-head"><span class="sec-label">Track the spend</span><h2 id="ledH">Trip spending ledger</h2>
+<p class="sub">Set a budget for one of the trips above &mdash; or for your own builder plan &mdash; then log what you actually spend. The ledger lives in your browser, so it is still here when you come back.</p></div>
+<div class="panel" style="margin-top:22px">
+<div class="grid g2">
+<div>
+<label for="ledTrip">Trip</label><select id="ledTrip"></select>
+<label for="ledBudget">Budget for this trip (&#8377;)</label>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><input type="number" id="ledBudget" min="0" step="500" placeholder="e.g. 40000" style="flex:1;min-width:160px"/><button class="btn outline small" id="ledSaveBudget" type="button">Save budget</button></div>
+<button class="btn outline small" id="ledUseCalc" type="button" style="margin-top:10px">Use the calculator estimate above</button>
+<p class="hint" id="ledBudgetNote" style="margin:8px 0 0"></p>
+</div>
+<div><h3 style="margin-bottom:8px">Spent so far</h3>
+<div class="ledger-sum">
+<div class="ledger-stat"><span>Budget</span><b id="ledBudgetOut">&mdash;</b></div>
+<div class="ledger-stat"><span>Spent</span><b id="ledSpentOut">&mdash;</b></div>
+<div class="ledger-stat"><span>Left</span><b id="ledLeftOut">&mdash;</b></div>
+</div>
+<div class="pack-progress" role="presentation"><span id="ledBar"></span></div>
+<p class="hint" id="ledStatus" aria-live="polite"></p>
+<p class="hint" id="ledCats" style="margin:8px 0 0"></p>
+</div>
+</div>
+<h3 style="margin:22px 0 0">Expenses</h3>
+<ul class="pack-list" id="ledList"></ul>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+<input type="text" id="ledDesc" placeholder="What did you spend on? &mdash; e.g. Lakeside dinner" aria-label="Expense description" maxlength="80" style="flex:2;min-width:180px"/>
+<select id="ledCat" aria-label="Expense category" style="flex:1;min-width:140px"><option>Stay</option><option>Food</option><option>Transport</option><option>Activities</option><option>Shopping</option><option>Other</option></select>
+<input type="number" id="ledAmt" placeholder="&#8377; amount" aria-label="Expense amount in rupees" min="1" step="1" style="flex:1;min-width:120px"/>
+<button class="btn accent small" id="ledAdd" type="button">Add expense</button>
+</div>
+<p class="hint" id="ledMsg" role="status" aria-live="polite" style="margin:10px 0 0"></p>
+<div style="margin-top:14px"><button class="btn outline small" id="ledClear" type="button">Clear this trip&rsquo;s expenses</button></div>
+<p class="hint" style="margin-bottom:0">Budgets and expenses are kept per trip in your browser only &mdash; nothing is sent anywhere. Switch trips above to keep a separate ledger for each one.</p>
+</div></section>
+
 <!-- Stories -->
 <section id="stories" aria-labelledby="storyH"><div class="sec-head"><span class="sec-label">Guides &amp; stories</span><h2 id="storyH">Read before you go</h2></div>
 <div class="acc-list">
@@ -651,11 +713,11 @@ Back to trips</button>
 <p style="max-width:420px">Built for travellers who like their plans clear and their views big — from the Western Ghats to the Himalayas.</p>
 <p style="font-size:.9rem">A demo travel planner: trips, prices and field notes are for planning only. No booking or payment is taken here, and nothing you plan is stored after you reload.</p>
 </div>
-<div class="foot-col"><h3>Plan a trip</h3><nav aria-label="Footer — plan"><a href="#destinations">Destinations</a><a href="#trips">Trips</a><a href="#builder">Itinerary Builder</a><a href="#calculator">Budget calculator</a></nav></div>
+<div class="foot-col"><h3>Plan a trip</h3><nav aria-label="Footer — plan"><a href="#destinations">Destinations</a><a href="#trips">Trips</a><a href="#builder">Itinerary Builder</a><a href="#calculator">Budget calculator</a><a href="#ledger">Trip spending ledger</a></nav></div>
 <div class="foot-col"><h3>Explore</h3><nav aria-label="Footer — explore"><a href="#stories">Guides &amp; stories</a><a href="#notes">Field notes</a><a href="#top">Back to top ↑</a></nav></div>
 <div class="foot-col"><h3>Elsewhere</h3><nav aria-label="Footer — elsewhere"><a href="https://github.com/quantamyam-design" target="_blank" rel="noopener">GitHub — quantamyam-design</a><a href="https://www.instagram.com/quantumyam" target="_blank" rel="noopener">Instagram — @quantumyam</a><a href="https://x.com/QuantumYam" target="_blank" rel="noopener">X — @QuantumYam</a></nav></div>
 </div>
-<div class="foot-bottom"><p style="margin:0">© 2026 Traivora. Prices shown are indicative per-person estimates for planning.</p><p style="margin:0">No tiers, no fees. Privacy: this demo stores nothing on a server — your plan is saved in your own browser; your wishlist and searches reset when you reload.</p></div>
+<div class="foot-bottom"><p style="margin:0">© 2026 Traivora. Prices shown are indicative per-person estimates for planning.</p><p style="margin:0">No tiers, no fees. Privacy: this demo stores nothing on a server — your plan and spending ledger are saved in your own browser; your wishlist and searches reset when you reload.</p></div>
 </div></footer>
 
 <script>
@@ -937,6 +999,66 @@ document.getElementById('heroSearch').onsubmit=function(e){
 function calcBudget(){var days=parseInt(document.getElementById('cDays').value,10);document.getElementById('cDaysVal').textContent=days+' days';var stay=parseInt(document.getElementById('cStay').value,10);var trav=parseInt(document.getElementById('cTrav').value,10);var daily=parseInt(document.getElementById('cDaily').value||0,10);var travel=parseInt(document.getElementById('cTravel').value||0,10);var rooms=Math.ceil(trav/2);var s=stay*(days-1<1?1:days-1)*rooms;var f=daily*days*trav;var tr=travel*trav;document.getElementById('cStayOut').textContent=money(s);document.getElementById('cFoodOut').textContent=money(f);document.getElementById('cTravelOut').textContent=money(tr);document.getElementById('cTotal').textContent=money(s+f+tr);document.getElementById('cPer').textContent='That is about '+money(Math.round((s+f+tr)/trav))+' per person for '+days+' days.';
  var nights=days-1<1?1:days-1;var sn=document.getElementById('cStayNote');if(sn)sn.textContent='Stay = '+money(stay)+' × '+nights+' night'+(nights===1?'':'s')+' × '+rooms+' room'+(rooms===1?'':'s')+'. Rooms = travellers ÷ 2, rounded up — '+trav+' traveller'+(trav===1?'':'s')+' need'+(trav===1?'s':'')+' '+rooms+' room'+(rooms===1?'':'s')+'.';}
 ['cDays','cStay','cTrav','cDaily','cTravel'].forEach(function(id){document.getElementById(id).addEventListener('input',calcBudget);});
+/* Trip spending ledger (run 7): per-trip budget + expenses, saved in localStorage */
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var LEDGER_KEY='traivora_ledger';
+var LEDGER_CATS=['Stay','Food','Transport','Activities','Shopping','Other'];
+var ledger={};
+function loadLedger(){try{ledger=JSON.parse(localStorage.getItem(LEDGER_KEY)||'{}')||{};}catch(e){ledger={};}}
+function saveLedger(){try{localStorage.setItem(LEDGER_KEY,JSON.stringify(ledger));}catch(e){}}
+function ledgerData(id){if(!ledger[id])ledger[id]={budget:0,expenses:[]};return ledger[id];}
+function ledgerTripOptions(){
+ var sel=document.getElementById('ledTrip');
+ sel.innerHTML=TRIPS.map(function(t){return '<option value="'+t.id+'">'+escapeHtml(t.name)+' &middot; '+money(t.price)+' per person</option>';}).join('')+'<option value="custom">My own plan (from the Itinerary Builder)</option>';
+}
+function ledgerSpent(d){return d.expenses.reduce(function(s,x){return s+x.amt;},0);}
+function renderLedger(){
+ var id=document.getElementById('ledTrip').value||'custom';
+ var d=ledgerData(id), spent=ledgerSpent(d), left=d.budget-spent;
+ document.getElementById('ledBudget').value=d.budget||'';
+ document.getElementById('ledBudgetOut').textContent=d.budget?money(d.budget):'Not set yet';
+ document.getElementById('ledSpentOut').textContent=money(spent);
+ document.getElementById('ledLeftOut').textContent=d.budget?money(left):'\u2014';
+ document.querySelectorAll('.ledger-stat')[2].classList.toggle('over',d.budget>0&&left<0);
+ var pct=d.budget?Math.min(100,Math.round(spent/d.budget*100)):0;
+ document.getElementById('ledBar').style.width=pct+'%';
+ document.getElementById('ledStatus').textContent=d.budget?(left<0?('Over budget by '+money(-left)+' \u2014 the bar is full; trim a category or raise the budget.'):(left===0?'Exactly on budget \u2014 nicely done.':(money(left)+' left of '+money(d.budget)+' ('+pct+'% spent).'))):(spent?('No budget set yet \u2014 '+money(spent)+' logged so far. Set a budget above to track what is left.'):'No budget set yet \u2014 add one above, then log expenses as you go.');
+ var cats={};d.expenses.forEach(function(x){cats[x.cat]=(cats[x.cat]||0)+x.amt;});
+ document.getElementById('ledCats').textContent=d.expenses.length?('By category: '+LEDGER_CATS.filter(function(c){return cats[c];}).map(function(c){return c+' '+money(cats[c]);}).join(' \u00b7 ')):'';
+ var ul=document.getElementById('ledList');
+ if(!d.expenses.length){ul.innerHTML='<li><span class="hint">No expenses logged for this trip yet.</span></li>';}
+ else{ul.innerHTML=d.expenses.map(function(x,i){return '<li class="ledger-exp"><span class="led-desc">'+escapeHtml(x.desc)+'</span><span class="led-cat">'+x.cat+'</span><span class="led-amt">'+money(x.amt)+'</span><button class="btn outline small led-del" type="button" data-led-del="'+i+'" aria-label="Remove expense '+escapeHtml(x.desc)+'">Remove</button></li>';}).join('');
+  ul.querySelectorAll('[data-led-del]').forEach(function(b){b.onclick=function(){d.expenses.splice(parseInt(b.dataset.ledDel,10),1);saveLedger();renderLedger();ledMsg('Expense removed.');};});}
+ document.getElementById('ledBudgetNote').textContent=d.budget?('Budget for this trip: '+money(d.budget)+'.'):'';
+ document.getElementById('ledClear').style.display=d.expenses.length?'':'none';
+}
+function ledMsg(t){document.getElementById('ledMsg').textContent=t;}
+document.getElementById('ledTrip').addEventListener('change',function(){renderLedger();ledMsg('');});
+document.getElementById('ledSaveBudget').onclick=function(){
+ var v=parseInt(document.getElementById('ledBudget').value,10);
+ if(isNaN(v)||v<0||v>10000000){ledMsg('Enter a budget of \u20b90 or more (up to \u20b91,00,00,000).');return;}
+ ledgerData(document.getElementById('ledTrip').value).budget=v;saveLedger();renderLedger();ledMsg(v?('Budget saved: '+money(v)+' for this trip.'):'Budget cleared for this trip.');
+};
+document.getElementById('ledUseCalc').onclick=function(){
+ calcBudget();
+ var total=parseInt((document.getElementById('cTotal').textContent||'').replace(/[^0-9]/g,''),10);
+ if(!total){ledMsg('The calculator has no total yet \u2014 set the trip details above first.');return;}
+ document.getElementById('ledBudget').value=total;
+ ledgerData(document.getElementById('ledTrip').value).budget=total;saveLedger();renderLedger();ledMsg('Budget set to the calculator estimate: '+money(total)+'.');
+};
+document.getElementById('ledAdd').onclick=function(){
+ var desc=(document.getElementById('ledDesc').value||'').trim();
+ var amt=parseInt(document.getElementById('ledAmt').value,10);
+ if(!desc){ledMsg('Say what the money went on \u2014 e.g. Lakeside dinner.');document.getElementById('ledDesc').focus();return;}
+ if(isNaN(amt)||amt<=0||amt>10000000){ledMsg('Enter an amount above \u20b90 (up to \u20b91,00,00,000).');document.getElementById('ledAmt').focus();return;}
+ ledgerData(document.getElementById('ledTrip').value).expenses.push({desc:desc,cat:document.getElementById('ledCat').value,amt:amt});
+ saveLedger();document.getElementById('ledDesc').value='';document.getElementById('ledAmt').value='';renderLedger();ledMsg('Added '+money(amt)+' \u2014 '+desc+'.');
+};
+document.getElementById('ledClear').onclick=function(){
+ var d=ledgerData(document.getElementById('ledTrip').value);
+ if(!d.expenses.length)return;
+ d.expenses=[];saveLedger();renderLedger();ledMsg('All expenses for this trip cleared \u2014 the budget stays.');
+};
 /* Newsletter with inline validation */
 document.getElementById('newsForm').onsubmit=function(e){e.preventDefault();var em=document.getElementById('newsEmail');var msg=document.getElementById('newsMsg');var v=(em.value||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){msg.textContent='Please enter a valid email address, like you@example.com.';em.setAttribute('aria-invalid','true');em.focus();return;}em.removeAttribute('aria-invalid');msg.textContent='You are on the list — your first trip idea arrives this Sunday. (Demo: nothing is sent or stored.)';e.target.reset();};
 /* Mobile menu */
@@ -946,7 +1068,7 @@ menuBtn.onclick=function(){var open=mainNav.classList.toggle('open');menuBtn.set
 mainNav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',closeMenu);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeMenu();if(document.getElementById('detail').classList.contains('open')){document.getElementById('detail').classList.remove('open');}}});
 /* Header: highlight the section currently in view */
-(function(){var links=document.querySelectorAll('#mainNav a');var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});function setActive(id){links.forEach(function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','true');}else{a.removeAttribute('aria-current');}});}if(!('IntersectionObserver' in window))return;var obs=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting)setActive(en.target.id);});},{rootMargin:'-30% 0px -60% 0px'});['top','destinations','trips','builder','calculator','stories','notes'].forEach(function(id){var el=document.getElementById(id);if(el)obs.observe(el);});})();
+(function(){var links=document.querySelectorAll('#mainNav a');var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});function setActive(id){links.forEach(function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','true');}else{a.removeAttribute('aria-current');}});}if(!('IntersectionObserver' in window))return;var obs=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting)setActive(en.target.id);});},{rootMargin:'-30% 0px -60% 0px'});['top','destinations','trips','builder','calculator','ledger','stories','notes'].forEach(function(id){var el=document.getElementById(id);if(el)obs.observe(el);});})();
 document.getElementById('tripSort').addEventListener('change',renderTrips);
 /* Destination mood counts on the chips */
 (function(){var counts={all:DESTS.length,heritage:0,beach:0,mountain:0,nature:0,international:0};DESTS.forEach(function(d){d.moods.forEach(function(m){if(counts[m]!=null)counts[m]++;});});document.querySelectorAll('.chip').forEach(function(c){var f=c.dataset.filter;if(counts[f]!=null&&!c.dataset.counted){c.textContent=c.textContent.trim()+' ('+counts[f]+')';c.dataset.counted='1';}});})();
@@ -963,7 +1085,7 @@ document.querySelectorAll('.acc').forEach(function(d){d.addEventListener('toggle
 /* Init */
 var draftRestored=false;
 (function(){var saved=null;try{saved=JSON.parse(localStorage.getItem('traivora_plan')||'null');}catch(e){saved=null;}if(saved&&saved.days&&saved.days.length){restorePlan(saved);draftRestored=true;planMsg('Saved draft restored — your plan from last time is back.');}else{addDay('udaipur');addDay('jaipur');}})();
-setDefaultDates();updateSearchRange();renderDests();renderTrips();calcBudget();updateWish();
+setDefaultDates();updateSearchRange();renderDests();renderTrips();calcBudget();updateWish();ledgerTripOptions();loadLedger();renderLedger();
 </script>
 <script>
 /* ——— Login gate (in-session only; nothing is stored) ——— */
